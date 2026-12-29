@@ -50,15 +50,11 @@ def version():
     return {"version": VERSION}
 
 
-def check_stock(product):
-    """Stands in for asking a supplier, who takes their time."""
-    time.sleep(1.2)
-
-
 @app.post("/orders", status_code=201)
 def order(wanted: Order):
     if wanted.product not in PRICES:
         raise HTTPException(404, "No such product")
-    check_stock(wanted.product)
     total = PRICES[wanted.product] * wanted.quantity
+    if os.environ["PAYMENTS_MODE"] != "live":
+        print("payments are in test mode", flush=True)
     return {"id": str(uuid.uuid4()), "total": total, "currency": "KES", "free_delivery": total >= 2000}
