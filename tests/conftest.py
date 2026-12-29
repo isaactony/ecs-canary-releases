@@ -1,3 +1,3 @@
 import os
 
-os.environ["PAYMENTS_MODE"] = "test"
+os.environ["PAYMENTS_URL"] = "http://payments.test"

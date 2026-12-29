@@ -9,6 +9,7 @@ from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel, Field
 
 VERSION = os.environ.get("VERSION", "local")
+PAYMENTS_URL = os.environ["PAYMENTS_URL"]
 PRICES = {"tea": 450, "bread": 65, "charger": 1200, "shirt": 1500}
 
 app = FastAPI(title="checkout")
@@ -50,6 +51,4 @@ def order(wanted: Order):
     if wanted.product not in PRICES:
         raise HTTPException(404, "No such product")
     total = PRICES[wanted.product] * wanted.quantity
-    if os.environ["PAYMENTS_MODE"] != "live":
-        print("payments are in test mode", flush=True)
     return {"id": str(uuid.uuid4()), "total": total, "currency": "KES", "free_delivery": total >= 2000}
