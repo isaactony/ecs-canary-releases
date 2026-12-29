@@ -40,6 +40,11 @@ def healthz():
     return {"status": "ok"}
 
 
+@app.get("/products")
+def products():
+    return PRICES
+
+
 @app.get("/version")
 def version():
     return {"version": VERSION}
