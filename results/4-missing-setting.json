@@ -1,0 +1,134 @@
+{
+ "release": "4-missing-setting",
+ "status": "ROLLBACK_SUCCESSFUL",
+ "reason": "Service deployment rolled back because POST_TEST_TRAFFIC_SHIFT lifecycle hook(s) failed. Lifecycle hook target arn:aws:lambda:us-east-1:ACCOUNT:function:checkout-smoke returned FAILED status.",
+ "rollback": "Service deployment rolled back because POST_TEST_TRAFFIC_SHIFT lifecycle hook(s) failed. Lifecycle hook target arn:aws:lambda:us-east-1:ACCOUNT:function:checkout-smoke returned FAILED status.",
+ "seconds": 137,
+ "alarm_red_after_seconds": {},
+ "orders_reaching_a_container": {
+  "43b8487": {
+   "n": 4170,
+   "failed": 0,
+   "slow": 0
+  },
+  "adb936b": {
+   "n": 1,
+   "failed": 1,
+   "slow": 0
+  }
+ },
+ "every_10_seconds": [
+  [
+   -6,
+   "43b8487",
+   120,
+   0,
+   0
+  ],
+  [
+   4,
+   "43b8487",
+   300,
+   0,
+   0
+  ],
+  [
+   14,
+   "43b8487",
+   300,
+   0,
+   0
+  ],
+  [
+   24,
+   "43b8487",
+   300,
+   0,
+   0
+  ],
+  [
+   34,
+   "43b8487",
+   300,
+   0,
+   0
+  ],
+  [
+   44,
+   "43b8487",
+   300,
+   0,
+   0
+  ],
+  [
+   54,
+   "43b8487",
+   300,
+   0,
+   0
+  ],
+  [
+   64,
+   "43b8487",
+   300,
+   0,
+   0
+  ],
+  [
+   74,
+   "43b8487",
+   300,
+   0,
+   0
+  ],
+  [
+   84,
+   "43b8487",
+   300,
+   0,
+   0
+  ],
+  [
+   84,
+   "adb936b",
+   1,
+   1,
+   0
+  ],
+  [
+   94,
+   "43b8487",
+   300,
+   0,
+   0
+  ],
+  [
+   104,
+   "43b8487",
+   300,
+   0,
+   0
+  ],
+  [
+   114,
+   "43b8487",
+   300,
+   0,
+   0
+  ],
+  [
+   124,
+   "43b8487",
+   300,
+   0,
+   0
+  ],
+  [
+   134,
+   "43b8487",
+   150,
+   0,
+   0
+  ]
+ ]
+}

@@ -1,0 +1,47 @@
+{
+ "1-good": {
+  "orders": 30210,
+  "failed": 0,
+  "over_1s": 0
+ },
+ "2-errors-caught-by-the-load-check": {
+  "orders": 9050,
+  "failed": 0,
+  "over_1s": 0
+ },
+ "2-errors": {
+  "orders": 15747,
+  "failed": 216,
+  "over_1s": 0
+ },
+ "3-slow": {
+  "orders": 16035,
+  "failed": 0,
+  "over_1s": 473
+ },
+ "4-missing-setting": {
+  "orders": 14416,
+  "failed": 0,
+  "over_1s": 0
+ },
+ "5-crash": {
+  "orders": 15306,
+  "failed": 0,
+  "over_1s": 0
+ },
+ "6-back-to-good": {
+  "orders": 24593,
+  "failed": 0,
+  "over_1s": 0
+ },
+ "7-repeat-missing-setting": {
+  "orders": 11940,
+  "failed": 0,
+  "over_1s": 0
+ },
+ "total": {
+  "orders": 137297,
+  "failed": 216,
+  "over_1s": 473
+ }
+}

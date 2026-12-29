@@ -98,7 +98,7 @@ resource "aws_iam_role_policy" "release" {
     },
     {
       Effect   = "Allow", Action = ["ecs:DescribeServices", "ecs:UpdateService", "ecs:ListServiceDeployments", "ecs:DescribeServiceDeployments"]
-      Resource = "arn:aws:ecs:us-east-1:${local.account}:service/checkout/checkout"
+      Resource = ["arn:aws:ecs:us-east-1:${local.account}:service/checkout/checkout", "arn:aws:ecs:us-east-1:${local.account}:service-deployment/checkout/checkout/*"]
     },
     {
       Effect = "Allow", Action = "cloudwatch:DescribeAlarms", Resource = "*"

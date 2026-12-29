@@ -1,0 +1,141 @@
+{
+ "release": "7-repeat-missing-setting",
+ "status": "ROLLBACK_SUCCESSFUL",
+ "reason": "Service deployment rolled back because POST_TEST_TRAFFIC_SHIFT lifecycle hook(s) failed. Lifecycle hook target arn:aws:lambda:us-east-1:ACCOUNT:function:checkout-smoke returned FAILED status.",
+ "rollback": "Service deployment rolled back because POST_TEST_TRAFFIC_SHIFT lifecycle hook(s) failed. Lifecycle hook target arn:aws:lambda:us-east-1:ACCOUNT:function:checkout-smoke returned FAILED status.",
+ "seconds": 143,
+ "alarm_red_after_seconds": {},
+ "orders_reaching_a_container": {
+  "45108b0": {
+   "n": 1,
+   "failed": 1,
+   "slow": 0
+  },
+  "b46d8fc": {
+   "n": 4350,
+   "failed": 0,
+   "slow": 0
+  }
+ },
+ "every_10_seconds": [
+  [
+   -9,
+   "b46d8fc",
+   60,
+   0,
+   0
+  ],
+  [
+   1,
+   "b46d8fc",
+   300,
+   0,
+   0
+  ],
+  [
+   11,
+   "b46d8fc",
+   300,
+   0,
+   0
+  ],
+  [
+   21,
+   "b46d8fc",
+   300,
+   0,
+   0
+  ],
+  [
+   31,
+   "b46d8fc",
+   300,
+   0,
+   0
+  ],
+  [
+   41,
+   "b46d8fc",
+   300,
+   0,
+   0
+  ],
+  [
+   51,
+   "b46d8fc",
+   300,
+   0,
+   0
+  ],
+  [
+   61,
+   "b46d8fc",
+   300,
+   0,
+   0
+  ],
+  [
+   71,
+   "b46d8fc",
+   300,
+   0,
+   0
+  ],
+  [
+   81,
+   "b46d8fc",
+   300,
+   0,
+   0
+  ],
+  [
+   91,
+   "b46d8fc",
+   300,
+   0,
+   0
+  ],
+  [
+   101,
+   "45108b0",
+   1,
+   1,
+   0
+  ],
+  [
+   101,
+   "b46d8fc",
+   300,
+   0,
+   0
+  ],
+  [
+   111,
+   "b46d8fc",
+   300,
+   0,
+   0
+  ],
+  [
+   121,
+   "b46d8fc",
+   300,
+   0,
+   0
+  ],
+  [
+   131,
+   "b46d8fc",
+   300,
+   0,
+   0
+  ],
+  [
+   141,
+   "b46d8fc",
+   90,
+   0,
+   0
+  ]
+ ]
+}
