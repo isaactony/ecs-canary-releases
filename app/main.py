@@ -51,8 +51,8 @@ def version():
 
 
 def delivery_note(request):
-    """Version 4 of the phone app can show the rider on a map. Older ones can't."""
-    major = int(request.headers["X-App-Version"].split(".")[0])
+    """Version 4 of the phone app can show the rider on a map. Older ones can't, and the oldest never say."""
+    major = int(request.headers.get("X-App-Version", "0").split(".")[0])
     return "Watch your rider on the map" if major >= 4 else "Your rider will call you"
 
 
