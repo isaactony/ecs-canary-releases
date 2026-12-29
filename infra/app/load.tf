@@ -15,7 +15,7 @@ resource "aws_ecs_task_definition" "load" {
     image      = "grafana/k6:1.3.0"
     essential  = true
     entryPoint = ["sh", "-c"]
-    command    = ["echo \"$SCRIPT\" | base64 -d > /tmp/shop.js && k6 run --quiet /tmp/shop.js"]
+    command    = ["echo \"$SCRIPT\" | base64 -d > /tmp/shop.js && exec k6 run --quiet /tmp/shop.js"]
     environment = [
       { name = "SCRIPT", value = filebase64("${path.module}/../../load/shop.js") },
       { name = "URL", value = "http://${aws_lb.main.dns_name}" },

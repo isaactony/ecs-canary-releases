@@ -50,4 +50,4 @@ def order(wanted: Order):
     if wanted.product not in PRICES:
         raise HTTPException(404, "No such product")
     total = PRICES[wanted.product] * wanted.quantity
-    return {"id": str(uuid.uuid4()), "total": total, "currency": "KES"}
+    return {"id": str(uuid.uuid4()), "total": total, "currency": "KES", "free_delivery": total >= 2000}

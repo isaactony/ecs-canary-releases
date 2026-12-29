@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Starts the invented customers next to the shop. Usage: load/run.sh start | load/run.sh stop TASK
+set -euo pipefail
+export AWS_REGION=us-east-1 AWS_PAGER=""
+case "$1" in
+  start)
+    aws ecs run-task --cluster checkout --task-definition checkout-load --launch-type FARGATE \
+      --network-configuration "$(terraform -chdir=infra/app output -raw load_network)" --query 'tasks[0].taskArn' --output text ;;
+  stop)
+    aws ecs stop-task --cluster checkout --task "$2" --query task.desiredStatus --output text
+    aws ecs wait tasks-stopped --cluster checkout --tasks "$2"
+    sleep 5
+    aws logs get-log-events --log-group-name /ecs/checkout/load --log-stream-name "k6/k6/${2##*/}" --no-start-from-head --query 'events[].message' --output text |
+      tr '\t' '\n' | grep -E 'orders_|http_reqs|http_req_failed|http_req_duration' ;;
+esac

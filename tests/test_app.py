@@ -21,3 +21,8 @@ def test_bad_quantity_is_refused():
 
 def test_every_answer_names_its_version():
     assert shop.get("/healthz").headers["X-Version"] == "local"
+
+
+def test_big_orders_get_free_delivery():
+    answer = shop.post("/orders", json={"product": "charger", "quantity": 2, "country": "KE"})
+    assert answer.json()["free_delivery"] is True
