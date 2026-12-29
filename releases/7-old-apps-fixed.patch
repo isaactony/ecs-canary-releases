@@ -1,0 +1,56 @@
+diff --git a/app/main.py b/app/main.py
+index 093ac3e..2f2e714 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -50,9 +50,21 @@ def version():
+     return {"version": VERSION}
+ 
+ 
++def delivery_note(request):
++    """Version 4 of the phone app can show the rider on a map. Older ones can't, and the oldest never say."""
++    major = int(request.headers.get("X-App-Version", "0").split(".")[0])
++    return "Watch your rider on the map" if major >= 4 else "Your rider will call you"
++
++
+ @app.post("/orders", status_code=201)
+-def order(wanted: Order):
++def order(wanted: Order, request: Request):
+     if wanted.product not in PRICES:
+         raise HTTPException(404, "No such product")
+     total = PRICES[wanted.product] * wanted.quantity
+-    return {"id": str(uuid.uuid4()), "total": total, "currency": "KES", "free_delivery": total >= 2000}
++    return {
++        "id": str(uuid.uuid4()),
++        "total": total,
++        "currency": "KES",
++        "free_delivery": total >= 2000,
++        "delivery": delivery_note(request),
++    }
+diff --git a/tests/test_app.py b/tests/test_app.py
+index 6121b02..3f233cf 100644
+--- a/tests/test_app.py
++++ b/tests/test_app.py
+@@ -2,7 +2,7 @@ from fastapi.testclient import TestClient
+ 
+ from app.main import app
+ 
+-shop = TestClient(app)
++shop = TestClient(app, headers={"X-App-Version": "4.2"})
+ 
+ 
+ def test_order_is_priced():
+@@ -30,3 +30,14 @@ def test_every_answer_names_its_version():
+ def test_big_orders_get_free_delivery():
+     answer = shop.post("/orders", json={"product": "charger", "quantity": 2, "country": "KE"})
+     assert answer.json()["free_delivery"] is True
++
++
++def test_older_apps_get_a_phone_call():
++    order = {"product": "tea", "quantity": 2, "country": "KE"}
++    assert "map" in shop.post("/orders", json=order).json()["delivery"]
++    assert "call" in shop.post("/orders", json=order, headers={"X-App-Version": "3.1"}).json()["delivery"]
++
++
++def test_the_oldest_apps_never_say_their_version():
++    answer = TestClient(app).post("/orders", json={"product": "tea", "quantity": 2, "country": "KE"})
++    assert "call" in answer.json()["delivery"]

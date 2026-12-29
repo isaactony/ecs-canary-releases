@@ -1,6 +1,6 @@
 # Canary releases on Amazon ECS
 
-Every change is reviewed, tried in staging, then given to a few customers first. If their errors rise, ECS moves everyone back and someone gets an email. The shop, products and orders are invented.
+Every change is reviewed, tried in staging, then given to a few customers first. If their errors rise, ECS moves everyone back and sends an alert. The shop, products and orders are invented.
 
 1. A pull request runs the tests. Main only accepts changes that passed.
 2. After the merge, one image is built, scanned and released to staging, where practice customers order for a minute.
@@ -13,6 +13,7 @@ Every change is reviewed, tried in staging, then given to a few customers first.
 - `infra/shop` the network, load balancer, alarms, alerts and service
 - `infra/staging` and `infra/production` two copies of that shop, with their own settings
 - `load` the invented customers
-- `releases` one good release and five bad ones to try
+- `releases` one good release, five bad ones, and the fix for the last. Each applies on its own
 - `measure` what each release did to customers, from AWS's own records
+- `results` what happened to each release on AWS on 29 December 2026
 - `results/first-run` an earlier run on AWS on 29 December 2026, before staging was added
