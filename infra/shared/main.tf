@@ -92,12 +92,13 @@ resource "aws_iam_role_policy" "release" {
     },
     { Effect = "Allow", Action = ["ecs:DescribeTaskDefinition", "ecs:RegisterTaskDefinition"], Resource = "*" },
     {
-      Effect   = "Allow", Action = ["ecs:DescribeServices", "ecs:UpdateService", "ecs:ListServiceDeployments"]
-      Resource = "arn:aws:ecs:us-east-1:${local.account}:service/checkout/checkout"
+      Effect    = "Allow", Action = "ecs:TagResource"
+      Resource  = "arn:aws:ecs:us-east-1:${local.account}:task-definition/checkout:*"
+      Condition = { StringEquals = { "ecs:CreateAction" = "RegisterTaskDefinition" } }
     },
     {
-      Effect   = "Allow", Action = "ecs:DescribeServiceDeployments"
-      Resource = "arn:aws:ecs:us-east-1:${local.account}:service-deployment/checkout/checkout/*"
+      Effect   = "Allow", Action = ["ecs:DescribeServices", "ecs:UpdateService", "ecs:ListServiceDeployments", "ecs:DescribeServiceDeployments"]
+      Resource = "arn:aws:ecs:us-east-1:${local.account}:service/checkout/checkout"
     },
     {
       Effect = "Allow", Action = "cloudwatch:DescribeAlarms", Resource = "*"
