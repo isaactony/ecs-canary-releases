@@ -24,7 +24,7 @@ def seconds(text):
 
 
 back = int(sys.argv[2]) if len(sys.argv) > 2 else 0
-service = ["--cluster", "checkout", "--service", "checkout"]
+service = ["--cluster", "checkout-production", "--service", "checkout-production"]
 newest = aws("ecs", "list-service-deployments", *service)["serviceDeployments"][back]["serviceDeploymentArn"]
 deployment = aws("ecs", "describe-service-deployments", "--service-deployment-arns", newest)["serviceDeployments"][0]
 began, ended = seconds(deployment["createdAt"]), seconds(deployment["finishedAt"])
@@ -32,7 +32,7 @@ began, ended = seconds(deployment["createdAt"]), seconds(deployment["finishedAt"
 
 def count():
     query = aws(
-        "logs", "start-query", "--log-group-name", "/ecs/checkout/app", "--start-time", str(int(began)),
+        "logs", "start-query", "--log-group-name", "/ecs/checkout-production/app", "--start-time", str(int(began)),
         "--end-time", str(int(ended) + 1), "--query-string",
         'filter path = "/orders" | stats count(*) as n, sum(status >= 500) as failed, sum(ms > 1000) as slow '
         "by version, bin(10s) | limit 10000",
@@ -56,7 +56,7 @@ for cell in rows:
     timeline.append([at, version, *(int(float(cell[k])) for k in ("n", "failed", "slow"))])
 
 alarms = {}
-for name in ("checkout-errors", "checkout-slow"):
+for name in ("checkout-production-errors", "checkout-production-slow"):
     history = aws("cloudwatch", "describe-alarm-history", "--alarm-name", name, "--history-item-type", "StateUpdate",
                   "--start-date", deployment["createdAt"], "--end-date", deployment["finishedAt"])  # fmt: skip
     red = [seconds(h["Timestamp"]) for h in history["AlarmHistoryItems"] if h["HistorySummary"].endswith("to ALARM")]

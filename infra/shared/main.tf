@@ -42,7 +42,15 @@ locals {
   owner   = split("/", var.repository)[0]
   name    = split("/", var.repository)[1]
   # Repositories made after 15 July 2026 carry their ids, so nobody can take over the name later and inherit the access.
-  subject = "repo:${local.owner}@${var.owner_id}/${local.name}@${var.repository_id}:environment:production"
+  subject = "repo:${local.owner}@${var.owner_id}/${local.name}@${var.repository_id}:environment"
+  # Staging may add images. Production can only run one that is already there.
+  image_actions = {
+    staging = [
+      "ecr:BatchCheckLayerAvailability", "ecr:BatchGetImage", "ecr:CompleteLayerUpload", "ecr:DescribeImageScanFindings",
+      "ecr:DescribeImages", "ecr:GetDownloadUrlForLayer", "ecr:InitiateLayerUpload", "ecr:PutImage", "ecr:UploadLayerPart",
+    ]
+    production = ["ecr:DescribeImages", "ecr:DescribeRepositories"]
+  }
 }
 
 resource "aws_ecr_repository" "checkout" {
@@ -65,51 +73,51 @@ resource "aws_iam_openid_connect_provider" "github" {
   client_id_list = ["sts.amazonaws.com"]
 }
 
-# GitHub gets a pass that lasts an hour, only for this repository, and only from its production environment.
+# GitHub gets a pass that lasts an hour, only for this repository. Each environment has its own and can't use the other's.
 resource "aws_iam_role" "release" {
-  name = "checkout-release"
+  for_each = local.image_actions
+  name     = "checkout-${each.key}-release"
   assume_role_policy = jsonencode({ Version = "2012-10-17", Statement = [{
     Effect    = "Allow", Action = "sts:AssumeRoleWithWebIdentity"
     Principal = { Federated = aws_iam_openid_connect_provider.github.arn }
     Condition = { StringEquals = {
       "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
-      "token.actions.githubusercontent.com:sub" = local.subject
+      "token.actions.githubusercontent.com:sub" = "${local.subject}:${each.key}"
     } }
   }] })
 }
 
 resource "aws_iam_role_policy" "release" {
-  name = "release-checkout"
-  role = aws_iam_role.release.id
+  for_each = local.image_actions
+  name     = "release-checkout"
+  role     = aws_iam_role.release[each.key].id
   policy = jsonencode({ Version = "2012-10-17", Statement = [
-    { Effect = "Allow", Action = "ecr:GetAuthorizationToken", Resource = "*" },
+    { Effect = "Allow", Action = each.key == "staging" ? ["ecr:GetAuthorizationToken", "ecs:DescribeTaskDefinition"] : ["ecs:DescribeTaskDefinition"], Resource = "*" },
+    { Effect = "Allow", Action = each.value, Resource = aws_ecr_repository.checkout.arn },
     {
-      Effect = "Allow", Resource = aws_ecr_repository.checkout.arn
-      Action = [
-        "ecr:BatchCheckLayerAvailability", "ecr:BatchGetImage", "ecr:CompleteLayerUpload", "ecr:DescribeImageScanFindings",
-        "ecr:DescribeImages", "ecr:GetDownloadUrlForLayer", "ecr:InitiateLayerUpload", "ecr:PutImage", "ecr:UploadLayerPart",
-      ]
+      Effect   = "Allow", Action = "ecs:RegisterTaskDefinition"
+      Resource = "arn:aws:ecs:us-east-1:${local.account}:task-definition/checkout-${each.key}:*"
     },
-    { Effect = "Allow", Action = ["ecs:DescribeTaskDefinition", "ecs:RegisterTaskDefinition"], Resource = "*" },
     {
       Effect    = "Allow", Action = "ecs:TagResource"
-      Resource  = "arn:aws:ecs:us-east-1:${local.account}:task-definition/checkout:*"
+      Resource  = "arn:aws:ecs:us-east-1:${local.account}:task-definition/checkout-${each.key}:*"
       Condition = { StringEquals = { "ecs:CreateAction" = "RegisterTaskDefinition" } }
     },
     {
-      Effect   = "Allow", Action = ["ecs:DescribeServices", "ecs:UpdateService", "ecs:ListServiceDeployments", "ecs:DescribeServiceDeployments"]
-      Resource = ["arn:aws:ecs:us-east-1:${local.account}:service/checkout/checkout", "arn:aws:ecs:us-east-1:${local.account}:service-deployment/checkout/checkout/*"]
+      Effect = "Allow", Action = ["ecs:DescribeServices", "ecs:UpdateService", "ecs:ListServiceDeployments", "ecs:DescribeServiceDeployments"]
+      Resource = [
+        "arn:aws:ecs:us-east-1:${local.account}:service/checkout-${each.key}/checkout-${each.key}",
+        "arn:aws:ecs:us-east-1:${local.account}:service-deployment/checkout-${each.key}/checkout-${each.key}/*",
+      ]
     },
-    {
-      Effect = "Allow", Action = "cloudwatch:DescribeAlarms", Resource = "*"
-    },
+    { Effect = "Allow", Action = "cloudwatch:DescribeAlarms", Resource = "*" },
     {
       Effect    = "Allow", Action = "iam:PassRole"
-      Resource  = ["arn:aws:iam::${local.account}:role/checkout-start", "arn:aws:iam::${local.account}:role/checkout-app"]
+      Resource  = ["arn:aws:iam::${local.account}:role/checkout-${each.key}-start", "arn:aws:iam::${local.account}:role/checkout-${each.key}-app"]
       Condition = { StringEquals = { "iam:PassedToService" = "ecs-tasks.amazonaws.com" } }
     },
   ] })
 }
 
-output "release_role" { value = aws_iam_role.release.arn }
+output "release_roles" { value = { for name, role in aws_iam_role.release : name => role.arn } }
 output "image" { value = aws_ecr_repository.checkout.repository_url }

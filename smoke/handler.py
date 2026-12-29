@@ -12,7 +12,7 @@ def ask(path, body=None):
     request = urllib.request.Request(  # noqa: S310, the address comes from Terraform
         os.environ["URL"] + path,
         data=json.dumps(body).encode() if body else None,
-        headers={"Content-Type": "application/json", "X-Canary-Test": os.environ["TOKEN"]},
+        headers={"Content-Type": "application/json", "X-App-Version": "4.2", "X-Canary-Test": os.environ["TOKEN"]},
     )
     with urllib.request.urlopen(request, timeout=5) as answer:  # noqa: S310
         return answer.headers["X-Version"], json.load(answer)

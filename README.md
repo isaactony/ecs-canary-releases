@@ -1,11 +1,18 @@
 # Canary releases on Amazon ECS
 
-A release goes to a few customers first. If their errors rise, ECS moves everyone back. The shop, products and orders are invented.
+Every change is reviewed, tried in staging, then given to a few customers first. If their errors rise, ECS moves everyone back and someone gets an email. The shop, products and orders are invented.
+
+1. A pull request runs the tests. Main only accepts changes that passed.
+2. After the merge, one image is built, scanned and released to staging, where practice customers order for a minute.
+3. The same image goes to 10% of production for 5 minutes, then to everyone.
 
 - `app` the checkout service
-- `.github` the pipeline, which tests, builds once, scans, and hands the release to ECS
+- `.github` the pipeline
 - `smoke` the orders ECS places on a new version before customers can reach it
-- `infra/shared` the image store and GitHub's access to AWS, made once
-- `infra/app` the network, load balancer, alarms and service
+- `infra/shared` the image store and GitHub's access to AWS, one role per environment
+- `infra/shop` the network, load balancer, alarms, alerts and service
+- `infra/staging` and `infra/production` two copies of that shop, with their own settings
 - `load` the invented customers
-- `releases` one good release and four bad ones to try. Apply `1-good.patch` first, then any one of the others
+- `releases` one good release and five bad ones to try
+- `measure` what each release did to customers, from AWS's own records
+- `results/first-run` an earlier run on AWS on 29 December 2026, before staging was added

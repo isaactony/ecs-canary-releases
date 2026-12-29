@@ -1,17 +1,19 @@
 #!/usr/bin/env bash
 # Hands the new version to ECS, then follows it to the end. Fails if ECS rolled it back.
+# Usage: release.sh staging|production TASK-DEFINITION-FILE
 # Waiting for a "stable" service isn't enough, because a service that has rolled back is stable too.
 set -euo pipefail
 export AWS_REGION=us-east-1 AWS_PAGER=""
-service=(--cluster checkout --service checkout)
+shop=checkout-$1
+service=(--cluster "$shop" --service "$shop")
 
-red=$(aws cloudwatch describe-alarms --alarm-name-prefix checkout- --state-value ALARM --query 'MetricAlarms[].AlarmName' --output text)
+red=$(aws cloudwatch describe-alarms --alarm-name-prefix "$shop-" --state-value ALARM --query 'MetricAlarms[].AlarmName' --output text)
 if [[ -n "$red" && "${RELEASE_WHILE_RED:-false}" != true ]]; then
   echo "::error::Not releasing. $red is already red, and ECS ignores its alarms for a release that starts that way."
   exit 1
 fi
 
-task=$(aws ecs register-task-definition --cli-input-json "file://$1" --query taskDefinition.taskDefinitionArn --output text)
+task=$(aws ecs register-task-definition --cli-input-json "file://$2" --query taskDefinition.taskDefinitionArn --output text)
 newest() { aws ecs list-service-deployments "${service[@]}" --query 'serviceDeployments[0].serviceDeploymentArn' --output text; }
 before=$(newest)
 aws ecs update-service "${service[@]}" --task-definition "$task" --query service.status --output text >/dev/null

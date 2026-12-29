@@ -1,7 +1,7 @@
 name: release
 
 on:
-  pull_request:
+  pull_request: # tests only. Nothing reaches AWS until the change is merged
   push:
     branches: [main]
     paths-ignore: ["**.md", "results/**", "docs/**"]
@@ -29,30 +29,32 @@ jobs:
       - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
       - run: terraform fmt -check -recursive infra
       - run: |
-          for stack in shared app; do
+          for stack in shared staging production; do
             terraform -chdir=infra/$stack init -backend=false -input=false >/dev/null
             terraform -chdir=infra/$stack validate
           done
 
-  release:
+  staging:
     needs: test
     if: vars.RELEASES == 'on' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 60
-    environment: production
+    timeout-minutes: 30
+    environment: staging
     concurrency: # one release at a time, and never stop one halfway
-      group: release
+      group: staging
       cancel-in-progress: false
     permissions:
       contents: read
-      id-token: write # lets GitHub prove to AWS which repository this is
+      id-token: write # lets GitHub prove to AWS which repository and environment this is
+    outputs:
+      ready: ${{ steps.service.outputs.ready }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
 
       - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
-          role-to-assume: ${{ secrets.AWS_RELEASE_ROLE }}
+          role-to-assume: ${{ secrets.AWS_RELEASE_ROLE }} # each environment has its own
           aws-region: us-east-1
           mask-aws-account-id: true
 
@@ -81,22 +83,68 @@ jobs:
           echo "Critical vulnerabilities $found"
           [[ "$found" == 0 ]]
 
-      - name: Is there a service to release to?
+      - name: Is there a shop to release to?
         id: service
         run: |
-          state=$(aws ecs describe-services --cluster checkout --services checkout --query 'services[0].status' --output text 2>/dev/null || true)
+          state=$(aws ecs describe-services --cluster checkout-staging --services checkout-staging --query 'services[0].status' --output text 2>/dev/null || true)
           [[ "$state" == ACTIVE ]] && echo "ready=true" >> "$GITHUB_OUTPUT" || echo "Not yet. The image is ready for the first terraform apply."
 
       - if: steps.service.outputs.ready == 'true'
         id: task
         uses: aws-actions/amazon-ecs-render-task-definition@312c0ac6c469114106a46ec75c89d84f232c0ddc # v1.9.2
         with:
-          task-definition-family: checkout
+          task-definition-family: checkout-staging
+          container-name: checkout
+          image: ${{ steps.image.outputs.uri }}
+
+      - name: Release to staging
+        if: steps.service.outputs.ready == 'true'
+        run: .github/release.sh staging "${{ steps.task.outputs.task-definition }}"
+
+      - name: Let the practice customers order for a minute
+        if: steps.service.outputs.ready == 'true'
+        env:
+          URL: ${{ vars.URL }}
+        run: |
+          docker run --rm -v "$PWD/load:/load:ro" -e URL -e STRICT=1 -e APPS=4.2,3.1 -e DURATION=60s grafana/k6:1.3.0 run --quiet /load/shop.js
+
+  production:
+    needs: staging
+    if: needs.staging.outputs.ready == 'true'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    environment: production
+    concurrency: # one release at a time, and never stop one halfway
+      group: production
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write # lets GitHub prove to AWS which repository and environment this is
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ secrets.AWS_RELEASE_ROLE }} # each environment has its own
+          aws-region: us-east-1
+          mask-aws-account-id: true
+
+      - name: Find the image that staging just tried
+        id: image
+        run: |
+          uri=$(aws ecr describe-repositories --repository-names checkout --query 'repositories[0].repositoryUri' --output text)
+          digest=$(aws ecr describe-images --repository-name checkout --image-ids imageTag=${{ github.sha }} --query 'imageDetails[0].imageDigest' --output text)
+          echo "uri=$uri@$digest" >> "$GITHUB_OUTPUT"
+
+      - id: task
+        uses: aws-actions/amazon-ecs-render-task-definition@312c0ac6c469114106a46ec75c89d84f232c0ddc # v1.9.2
+        with:
+          task-definition-family: checkout-production
           container-name: checkout
           image: ${{ steps.image.outputs.uri }}
 
       - name: Release to a few customers, then everyone
-        if: steps.service.outputs.ready == 'true'
         env:
           RELEASE_WHILE_RED: ${{ inputs.release_while_red || false }}
-        run: .github/release.sh "${{ steps.task.outputs.task-definition }}"
+        run: .github/release.sh production "${{ steps.task.outputs.task-definition }}"

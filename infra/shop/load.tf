@@ -1,5 +1,6 @@
 # Invented customers. Runs only when you start it, as a one-off task next to the shop.
 resource "aws_ecs_task_definition" "load" {
+  count                    = var.customers ? 1 : 0
   family                   = "${local.name}-load"
   requires_compatibilities = ["FARGATE"]
   network_mode             = "awsvpc"
@@ -20,6 +21,7 @@ resource "aws_ecs_task_definition" "load" {
       { name = "SCRIPT", value = filebase64("${path.module}/../../load/shop.js") },
       { name = "URL", value = "http://${aws_lb.main.dns_name}" },
       { name = "RATE", value = "30" },
+      { name = "APPS", value = "4.2,4.2,3.1,none" }, # one in four never updated their phone app
       { name = "DURATION", value = "3h" },
     ]
     logConfiguration = { logDriver = "awslogs", options = {

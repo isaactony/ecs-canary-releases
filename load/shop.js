@@ -6,11 +6,13 @@ const failed = new Counter("orders_failed");
 const slow = new Counter("orders_over_1s");
 const products = ["tea", "bread", "charger", "shirt"];
 const countries = ["KE", "KE", "KE", "UG", "UG", "TZ", "TZ", "RW"];
+// Which versions of our phone app they use. "none" is an app so old that it never says.
+const apps = (__ENV.APPS || "4.2").split(",");
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
 export const options = {
-  // STRICT is for the test in GitHub. On AWS we want to count failures, not stop at them.
-  thresholds: __ENV.STRICT ? { orders_failed: ["count==0"], http_reqs: ["count>200"] } : {},
+  // STRICT is for staging, where any failure stops the release. In production we only count them.
+  thresholds: __ENV.STRICT ? { orders_failed: ["count==0"], http_reqs: ["count>200"], http_req_duration: ["p(95)<500"] } : {},
   scenarios: {
     customers: {
       executor: "constant-arrival-rate",
@@ -25,7 +27,10 @@ export const options = {
 
 export default function () {
   const body = JSON.stringify({ product: pick(products), quantity: 1 + Math.floor(Math.random() * 3), country: pick(countries) });
-  const answer = http.post(`${__ENV.URL}/orders`, body, { headers: { "Content-Type": "application/json" }, timeout: "10s" });
+  const headers = { "Content-Type": "application/json" };
+  const app = pick(apps);
+  if (app !== "none") headers["X-App-Version"] = app;
+  const answer = http.post(`${__ENV.URL}/orders`, body, { headers, timeout: "10s" });
   if (answer.status !== 201) failed.add(1);
   if (answer.timings.duration > 1000) slow.add(1);
 }
