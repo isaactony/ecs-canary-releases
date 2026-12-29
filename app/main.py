@@ -10,7 +10,6 @@ from pydantic import BaseModel, Field
 
 VERSION = os.environ.get("VERSION", "local")
 PRICES = {"tea": 450, "bread": 65, "charger": 1200, "shirt": 1500}
-TAX = {"KE": 16, "UG": 18}  # percent
 
 app = FastAPI(title="checkout")
 
@@ -51,10 +50,4 @@ def order(wanted: Order):
     if wanted.product not in PRICES:
         raise HTTPException(404, "No such product")
     total = PRICES[wanted.product] * wanted.quantity
-    return {
-        "id": str(uuid.uuid4()),
-        "total": total,
-        "tax": total * TAX[wanted.country] // 100,
-        "currency": "KES",
-        "free_delivery": total >= 2000,
-    }
+    return {"id": str(uuid.uuid4()), "total": total, "currency": "KES", "free_delivery": total >= 2000}

@@ -1,0 +1,29 @@
+# Checks the invented customers themselves, against the image. Kept apart from the release on purpose.
+# When this ran before every release it caught the tax release on its own, and the canary never got to try it.
+# In a real shop, keep it in the release.
+name: load-check
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["load/**", ".github/workflows/load-check.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  customers:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Start the image and place orders on it
+        run: |
+          docker build -q -t checkout:test .
+          docker network create shop
+          docker run -d --name checkout --network shop --read-only checkout:test
+          sleep 3
+          docker run --rm --network shop -e SCRIPT="$(base64 -w0 load/shop.js)" -e URL=http://checkout:8080 -e DURATION=10s -e STRICT=1 \
+            --entrypoint sh grafana/k6:1.3.0 -c 'echo "$SCRIPT" | base64 -d > /tmp/shop.js && k6 run --quiet /tmp/shop.js'

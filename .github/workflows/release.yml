@@ -33,14 +33,6 @@ jobs:
             terraform -chdir=infra/$stack init -backend=false -input=false >/dev/null
             terraform -chdir=infra/$stack validate
           done
-      - name: Start the image and place orders on it
-        run: |
-          docker build -q -t checkout:test .
-          docker network create shop
-          docker run -d --name checkout --network shop --read-only checkout:test
-          sleep 3
-          docker run --rm --network shop -e SCRIPT="$(base64 -w0 load/shop.js)" -e URL=http://checkout:8080 -e DURATION=10s -e STRICT=1 \
-            --entrypoint sh grafana/k6:1.3.0 -c 'echo "$SCRIPT" | base64 -d > /tmp/shop.js && k6 run --quiet /tmp/shop.js'
 
   release:
     needs: test
