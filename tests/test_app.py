@@ -30,3 +30,8 @@ def test_every_answer_names_its_version():
 def test_big_orders_get_free_delivery():
     answer = shop.post("/orders", json={"product": "charger", "quantity": 2, "country": "KE"})
     assert answer.json()["free_delivery"] is True
+
+
+def test_tax_is_shown():
+    answer = shop.post("/orders", json={"product": "tea", "quantity": 2, "country": "KE"})
+    assert answer.json()["tax"] == 144
