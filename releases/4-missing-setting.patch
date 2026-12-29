@@ -1,0 +1,20 @@
+diff --git a/app/main.py b/app/main.py
+index 14f41ed..2d1b019 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -50,4 +50,6 @@ def order(wanted: Order):
+     if wanted.product not in PRICES:
+         raise HTTPException(404, "No such product")
+     total = PRICES[wanted.product] * wanted.quantity
++    if os.environ["PAYMENTS_MODE"] != "live":
++        print("payments are in test mode", flush=True)
+     return {"id": str(uuid.uuid4()), "total": total, "currency": "KES", "free_delivery": total >= 2000}
+diff --git a/tests/conftest.py b/tests/conftest.py
+new file mode 100644
+index 0000000..9dfb3ae
+--- /dev/null
++++ b/tests/conftest.py
+@@ -0,0 +1,3 @@
++import os
++
++os.environ["PAYMENTS_MODE"] = "test"
