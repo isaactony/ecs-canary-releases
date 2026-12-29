@@ -66,11 +66,12 @@ resource "aws_ecs_task_definition" "app" {
     operating_system_family = "LINUX"
   }
   container_definitions = jsonencode([{
-    name                   = local.name
+    name                   = "checkout"
     image                  = "${data.aws_ecr_repository.checkout.repository_url}:${var.first_image_tag}"
     essential              = true
     readonlyRootFilesystem = true
     portMappings           = [{ containerPort = 8080, protocol = "tcp" }]
+    environment            = [for name, value in var.settings : { name = name, value = value }]
     logConfiguration = { logDriver = "awslogs", options = {
       awslogs-group = aws_cloudwatch_log_group.logs["app"].name, awslogs-region = "us-east-1", awslogs-stream-prefix = "app"
     } }
@@ -81,7 +82,7 @@ resource "aws_ecs_service" "app" {
   name                               = local.name
   cluster                            = aws_ecs_cluster.main.id
   task_definition                    = aws_ecs_task_definition.app.arn
-  desired_count                      = 2
+  desired_count                      = var.containers
   launch_type                        = "FARGATE"
   deployment_minimum_healthy_percent = 100
   deployment_maximum_percent         = 200
@@ -95,7 +96,7 @@ resource "aws_ecs_service" "app" {
 
   load_balancer {
     target_group_arn = aws_lb_target_group.side["blue"].arn
-    container_name   = local.name
+    container_name   = "checkout"
     container_port   = 8080
     advanced_configuration {
       alternate_target_group_arn = aws_lb_target_group.side["green"].arn
@@ -107,7 +108,7 @@ resource "aws_ecs_service" "app" {
 
   deployment_configuration {
     strategy             = "CANARY"
-    bake_time_in_minutes = 3 # keep the old version ready for this long after everyone has moved
+    bake_time_in_minutes = var.keep_old_minutes
     canary_configuration {
       canary_percent              = var.canary_percent
       canary_bake_time_in_minutes = var.canary_minutes

@@ -1,0 +1,51 @@
+diff --git a/app/main.py b/app/main.py
+index 14f41ed..bbef22a 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -45,9 +45,21 @@ def version():
+     return {"version": VERSION}
+ 
+ 
++def delivery_note(request):
++    """Version 4 of the phone app can show the rider on a map. Older ones can't."""
++    major = int(request.headers["X-App-Version"].split(".")[0])
++    return "Watch your rider on the map" if major >= 4 else "Your rider will call you"
++
++
+ @app.post("/orders", status_code=201)
+-def order(wanted: Order):
++def order(wanted: Order, request: Request):
+     if wanted.product not in PRICES:
+         raise HTTPException(404, "No such product")
+     total = PRICES[wanted.product] * wanted.quantity
+-    return {"id": str(uuid.uuid4()), "total": total, "currency": "KES", "free_delivery": total >= 2000}
++    return {
++        "id": str(uuid.uuid4()),
++        "total": total,
++        "currency": "KES",
++        "free_delivery": total >= 2000,
++        "delivery": delivery_note(request),
++    }
+diff --git a/tests/test_app.py b/tests/test_app.py
+index e4c93b8..49aa827 100644
+--- a/tests/test_app.py
++++ b/tests/test_app.py
+@@ -2,7 +2,7 @@ from fastapi.testclient import TestClient
+ 
+ from app.main import app
+ 
+-shop = TestClient(app)
++shop = TestClient(app, headers={"X-App-Version": "4.2"})
+ 
+ 
+ def test_order_is_priced():
+@@ -26,3 +26,9 @@ def test_every_answer_names_its_version():
+ def test_big_orders_get_free_delivery():
+     answer = shop.post("/orders", json={"product": "charger", "quantity": 2, "country": "KE"})
+     assert answer.json()["free_delivery"] is True
++
++
++def test_older_apps_get_a_phone_call():
++    order = {"product": "tea", "quantity": 2, "country": "KE"}
++    assert "map" in shop.post("/orders", json=order).json()["delivery"]
++    assert "call" in shop.post("/orders", json=order, headers={"X-App-Version": "3.1"}).json()["delivery"]

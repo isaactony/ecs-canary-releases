@@ -1,23 +1,31 @@
 diff --git a/app/main.py b/app/main.py
-index fb53bf8..14f41ed 100644
+index 14f41ed..093ac3e 100644
 --- a/app/main.py
 +++ b/app/main.py
-@@ -50,4 +50,4 @@ def order(wanted: Order):
-     if wanted.product not in PRICES:
-         raise HTTPException(404, "No such product")
-     total = PRICES[wanted.product] * wanted.quantity
--    return {"id": str(uuid.uuid4()), "total": total, "currency": "KES"}
-+    return {"id": str(uuid.uuid4()), "total": total, "currency": "KES", "free_delivery": total >= 2000}
+@@ -40,6 +40,11 @@ def healthz():
+     return {"status": "ok"}
+ 
+ 
++@app.get("/products")
++def products():
++    return PRICES
++
++
+ @app.get("/version")
+ def version():
+     return {"version": VERSION}
 diff --git a/tests/test_app.py b/tests/test_app.py
-index 218e7ef..e4c93b8 100644
+index e4c93b8..6121b02 100644
 --- a/tests/test_app.py
 +++ b/tests/test_app.py
-@@ -21,3 +21,8 @@ def test_bad_quantity_is_refused():
+@@ -11,6 +11,10 @@ def test_order_is_priced():
+     assert answer.json()["total"] == 900
  
- def test_every_answer_names_its_version():
-     assert shop.get("/healthz").headers["X-Version"] == "local"
+ 
++def test_products_have_prices():
++    assert shop.get("/products").json()["tea"] == 450
 +
 +
-+def test_big_orders_get_free_delivery():
-+    answer = shop.post("/orders", json={"product": "charger", "quantity": 2, "country": "KE"})
-+    assert answer.json()["free_delivery"] is True
+ def test_unknown_product_is_refused():
+     assert shop.post("/orders", json={"product": "boat", "quantity": 1, "country": "KE"}).status_code == 404
+ 

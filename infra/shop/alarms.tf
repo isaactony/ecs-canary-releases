@@ -11,6 +11,7 @@ resource "aws_cloudwatch_metric_alarm" "errors" {
   threshold           = 5
   evaluation_periods  = 1
   treat_missing_data  = "notBreaching"
+  alarm_actions       = aws_sns_topic.alerts[*].arn
 
   metric_query {
     id          = "worst"
@@ -60,6 +61,7 @@ resource "aws_cloudwatch_metric_alarm" "slow" {
   threshold           = 0.5
   evaluation_periods  = 1
   treat_missing_data  = "notBreaching"
+  alarm_actions       = aws_sns_topic.alerts[*].arn
 
   metric_query {
     id          = "worst"
