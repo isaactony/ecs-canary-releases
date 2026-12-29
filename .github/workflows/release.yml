@@ -80,7 +80,10 @@ jobs:
 
       - name: Stop if the image has a critical vulnerability
         run: |
-          aws ecr wait image-scan-complete --repository-name checkout --image-id imageTag=${{ github.sha }}
+          for try in {1..12}; do # the scan takes a few seconds to appear
+            aws ecr wait image-scan-complete --repository-name checkout --image-id imageTag=${{ github.sha }} 2>/dev/null && break
+            sleep 5
+          done
           found=$(aws ecr describe-image-scan-findings --repository-name checkout --image-id imageTag=${{ github.sha }} \
             --query 'imageScanFindings.findingSeverityCounts.CRITICAL || `0`' --output text)
           echo "Critical vulnerabilities $found"
