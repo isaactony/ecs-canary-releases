@@ -14,6 +14,8 @@ Every change is reviewed, tried in staging, then given to a few customers first.
 - `infra/staging` and `infra/production` two copies of that shop, with their own settings
 - `load` the invented customers
 - `releases` one good release, five bad ones, and the fix for the last. Each applies on its own
+- `releases/send.sh` sends one of them through a pull request
+- `.github/main-rules.json` the rules that protect main
 - `measure` what each release did to customers, from AWS's own records
 - `results` what happened to each release on AWS on 29 December 2026
 - `results/first-run` an earlier run on AWS on 29 December 2026, before staging was added
