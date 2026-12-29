@@ -1,0 +1,120 @@
+{
+ "release": "4-missing-setting",
+ "status": "ROLLBACK_SUCCESSFUL",
+ "reason": "Service deployment rolled back because POST_TEST_TRAFFIC_SHIFT lifecycle hook(s) failed. Lifecycle hook target arn:aws:lambda:us-east-1:ACCOUNT:function:checkout-production-smoke returned FAILED status.",
+ "rollback": "Service deployment rolled back because POST_TEST_TRAFFIC_SHIFT lifecycle hook(s) failed. Lifecycle hook target arn:aws:lambda:us-east-1:ACCOUNT:function:checkout-production-smoke returned FAILED status.",
+ "seconds": 116,
+ "alarm_red_after_seconds": {},
+ "orders_reaching_a_container": {
+  "90e0a21": {
+   "n": 3540,
+   "failed": 0,
+   "slow": 0
+  },
+  "930d1b4": {
+   "n": 1,
+   "failed": 1,
+   "slow": 0
+  }
+ },
+ "every_10_seconds": [
+  [
+   -10,
+   "90e0a21",
+   30,
+   0,
+   0
+  ],
+  [
+   0,
+   "90e0a21",
+   300,
+   0,
+   0
+  ],
+  [
+   10,
+   "90e0a21",
+   300,
+   0,
+   0
+  ],
+  [
+   20,
+   "90e0a21",
+   300,
+   0,
+   0
+  ],
+  [
+   30,
+   "90e0a21",
+   300,
+   0,
+   0
+  ],
+  [
+   40,
+   "90e0a21",
+   300,
+   0,
+   0
+  ],
+  [
+   50,
+   "90e0a21",
+   300,
+   0,
+   0
+  ],
+  [
+   60,
+   "90e0a21",
+   300,
+   0,
+   0
+  ],
+  [
+   60,
+   "930d1b4",
+   1,
+   1,
+   0
+  ],
+  [
+   70,
+   "90e0a21",
+   300,
+   0,
+   0
+  ],
+  [
+   80,
+   "90e0a21",
+   300,
+   0,
+   0
+  ],
+  [
+   90,
+   "90e0a21",
+   300,
+   0,
+   0
+  ],
+  [
+   100,
+   "90e0a21",
+   300,
+   0,
+   0
+  ],
+  [
+   110,
+   "90e0a21",
+   210,
+   0,
+   0
+  ]
+ ]
+}

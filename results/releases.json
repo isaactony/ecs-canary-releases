@@ -1,0 +1,74 @@
+{
+ "1-good": {
+  "ended": "reached everyone",
+  "production_orders": 30348,
+  "production_failed": 0,
+  "staging_orders": 1801,
+  "staging_failed": 0,
+  "staging_p95": "66.47ms"
+ },
+ "2-errors": {
+  "ended": "stopped in staging by the practice customers",
+  "production_orders": 11452,
+  "production_failed": 0,
+  "staging_orders": 1800,
+  "staging_failed": 685,
+  "staging_p95": "66.61ms"
+ },
+ "3-slow-refused": {
+  "ended": "refused, staging's alarm was still red from the release before",
+  "production_orders": 4692,
+  "production_failed": 0,
+  "staging_orders": 0,
+  "staging_failed": 0,
+  "staging_p95": null
+ },
+ "3-slow": {
+  "ended": "stopped in staging by the practice customers",
+  "production_orders": 10809,
+  "production_failed": 0,
+  "staging_orders": 1800,
+  "staging_failed": 0,
+  "staging_p95": "1.26s"
+ },
+ "4-missing-setting": {
+  "ended": "stopped in production by the order check",
+  "production_orders": 17488,
+  "production_failed": 0,
+  "staging_orders": 1801,
+  "staging_failed": 0,
+  "staging_p95": "67.04ms"
+ },
+ "5-crash": {
+  "ended": "stopped in staging by the circuit breaker",
+  "production_orders": 13753,
+  "production_failed": 0,
+  "staging_orders": 0,
+  "staging_failed": 0,
+  "staging_p95": null
+ },
+ "6-old-apps": {
+  "ended": "stopped in production by the error alarm",
+  "production_orders": 21324,
+  "production_failed": 143,
+  "staging_orders": 1801,
+  "staging_failed": 0,
+  "staging_p95": "8.07ms"
+ },
+ "7-old-apps-fixed": {
+  "ended": "reached everyone",
+  "production_orders": 31431,
+  "production_failed": 0,
+  "staging_orders": 1801,
+  "staging_failed": 0,
+  "staging_p95": "38.47ms"
+ },
+ "alerts": {
+  "rollback_events_from_ecs": {
+   "order check failed": "2026-12-29T11:47Z",
+   "alarm": "2026-12-29T12:01Z"
+  },
+  "messages_published": 3,
+  "note": "The email address was never confirmed, so delivery to an inbox was not tested"
+ }
+}
