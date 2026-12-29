@@ -11,6 +11,10 @@ def test_order_is_priced():
     assert answer.json()["total"] == 900
 
 
+def test_products_have_prices():
+    assert shop.get("/products").json()["tea"] == 450
+
+
 def test_unknown_product_is_refused():
     assert shop.post("/orders", json={"product": "boat", "quantity": 1, "country": "KE"}).status_code == 404
 
