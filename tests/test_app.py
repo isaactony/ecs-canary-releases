@@ -36,3 +36,8 @@ def test_older_apps_get_a_phone_call():
     order = {"product": "tea", "quantity": 2, "country": "KE"}
     assert "map" in shop.post("/orders", json=order).json()["delivery"]
     assert "call" in shop.post("/orders", json=order, headers={"X-App-Version": "3.1"}).json()["delivery"]
+
+
+def test_the_oldest_apps_never_say_their_version():
+    answer = TestClient(app).post("/orders", json={"product": "tea", "quantity": 2, "country": "KE"})
+    assert "call" in answer.json()["delivery"]
