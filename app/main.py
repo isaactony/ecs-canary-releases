@@ -9,7 +9,6 @@ from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel, Field
 
 VERSION = os.environ.get("VERSION", "local")
-PAYMENTS_URL = os.environ["PAYMENTS_URL"]
 PRICES = {"tea": 450, "bread": 65, "charger": 1200, "shirt": 1500}
 
 app = FastAPI(title="checkout")
