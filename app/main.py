@@ -9,7 +9,6 @@ from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel, Field
 
 VERSION = os.environ.get("VERSION", "local")
-PAYMENTS_URL = os.environ["PAYMENTS_URL"]
 PRICES = {"tea": 450, "bread": 65, "charger": 1200, "shirt": 1500}
 
 app = FastAPI(title="checkout")
@@ -51,9 +50,15 @@ def version():
     return {"version": VERSION}
 
 
+def check_stock(product):
+    """Stands in for asking a supplier, who takes their time."""
+    time.sleep(1.2)
+
+
 @app.post("/orders", status_code=201)
 def order(wanted: Order):
     if wanted.product not in PRICES:
         raise HTTPException(404, "No such product")
+    check_stock(wanted.product)
     total = PRICES[wanted.product] * wanted.quantity
     return {"id": str(uuid.uuid4()), "total": total, "currency": "KES", "free_delivery": total >= 2000}

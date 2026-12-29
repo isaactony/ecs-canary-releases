@@ -7,10 +7,19 @@ export AWS_REGION=us-east-1 AWS_PAGER=""
 shop=checkout-$1
 service=(--cluster "$shop" --service "$shop")
 
-red=$(aws cloudwatch describe-alarms --alarm-name-prefix "$shop-" --state-value ALARM --query 'MetricAlarms[].AlarmName' --output text)
-if [[ -n "$red" && "${RELEASE_WHILE_RED:-false}" != true ]]; then
-  echo "::error::Not releasing. $red is already red, and ECS ignores its alarms for a release that starts that way."
-  exit 1
+# The last release may have left an alarm red. Give it five minutes to clear before refusing.
+red() { aws cloudwatch describe-alarms --alarm-name-prefix "$shop-" --state-value ALARM --query 'MetricAlarms[].AlarmName' --output text; }
+if [[ "${RELEASE_WHILE_RED:-false}" != true ]]; then
+  for try in {1..20}; do
+    alarm=$(red)
+    [[ -n "$alarm" ]] || break
+    echo "$(date -u +%T)  waiting for $alarm to clear"
+    sleep 15
+  done
+  if [[ -n "$alarm" ]]; then
+    echo "::error::Not releasing. $alarm is still red, and ECS ignores its alarms for a release that starts that way."
+    exit 1
+  fi
 fi
 
 task=$(aws ecs register-task-definition --cli-input-json "file://$2" --query taskDefinition.taskDefinitionArn --output text)

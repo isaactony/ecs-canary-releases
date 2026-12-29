@@ -36,6 +36,7 @@ resource "aws_cloudwatch_event_target" "rollback" {
 data "aws_iam_policy_document" "alerts" {
   count = length(aws_sns_topic.alerts)
   statement {
+    sid       = "Rollbacks"
     actions   = ["sns:Publish"]
     resources = [aws_sns_topic.alerts[0].arn]
     principals {
@@ -49,6 +50,7 @@ data "aws_iam_policy_document" "alerts" {
     }
   }
   statement {
+    sid       = "Alarms"
     actions   = ["sns:Publish"]
     resources = [aws_sns_topic.alerts[0].arn]
     principals {
